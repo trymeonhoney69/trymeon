@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%23111111%27/%3E%3Ctext x=%2750%27 y=%2768%27 font-family=%27Arial, sans-serif%27 font-weight=%27900%27 font-size=%2752%27 fill=%27%23ffffff%27 text-anchor=%27middle%27%3ET%3C/text%3E%3Ccircle cx=%2777%27 cy=%2725%27 r=%278%27 fill=%27%23d2231c%27/%3E%3C/svg%3E">
+<title>Shop — Try Me On</title>
+<meta name="description" content="Browse all self-designed pieces from Try Me On. Cash on Delivery, ordered over WhatsApp.">
+<meta property="og:title" content="Shop — Try Me On">
+<meta property="og:description" content="Browse all self-designed pieces from Try Me On. Cash on Delivery, ordered over WhatsApp.">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=PT+Serif:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>New arrivals weekly</span><span>Designed, not templated</span><span>Cash on Delivery available</span><span>New arrivals weekly</span><span>Designed, not templated</span><span>Cash on Delivery available</span>
+  </div>
+</div>
+
+<nav class="site-nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">Try Me <span>On</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html" aria-current="page">Shop</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="nav-mobile" id="nav-mobile">
+    <a href="index.html">Home</a>
+    <a href="shop.html" aria-current="page">Shop</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="section-head reveal" style="margin-top:60px;">
+    <h2>All pieces</h2>
+    <div class="eyebrow" id="item-count"></div>
+  </div>
+  <p class="shop-subnote reveal">Cash on Delivery on every order — pay when it arrives at your door.</p>
+
+  <div class="shop-toolbar reveal">
+    <div class="hero-actions" id="filter-row"></div>
+    <select id="sort-select" aria-label="Sort by">
+      <option value="featured">Sort: Featured</option>
+      <option value="price-asc">Price: Low to high</option>
+      <option value="price-desc">Price: High to low</option>
+    </select>
+  </div>
+
+  <div class="grid" id="full-grid"></div>
+  <p class="empty-state" id="empty-state" style="display:none;">No pieces in this category yet — check back soon, or <a href="shop.html">view all pieces</a>.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html">Try Me <span>On</span></a>
+        <p>Self-designed clothing, made to be worn every day.</p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="shop.html">All pieces</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Try Me On — All pieces made to order</div>
+  </div>
+</footer>
+
+<script src="js/products.js"></script>
+<script src="js/main.js"></script>
+<script>
+  const categories = ["All", ...new Set(PRODUCTS.map(p => p.category))];
+  const filterRow = document.getElementById("filter-row");
+  const countEl = document.getElementById("item-count");
+  const sortSelect = document.getElementById("sort-select");
+  const emptyState = document.getElementById("empty-state");
+  const gridEl = document.getElementById("full-grid");
+  let currentCategory = "All";
+
+  function sortList(list, sortBy) {
+    const copy = list.slice();
+    if (sortBy === "price-asc") copy.sort((a, b) => a.price - b.price);
+    if (sortBy === "price-desc") copy.sort((a, b) => b.price - a.price);
+    return copy;
+  }
+
+  function draw(category) {
+    currentCategory = category;
+    let list = category === "All" ? PRODUCTS : PRODUCTS.filter(p => p.category === category);
+    list = sortList(list, sortSelect.value);
+    renderGrid("#full-grid", list);
+    countEl.textContent = list.length + " item" + (list.length === 1 ? "" : "s");
+    gridEl.style.display = list.length ? "" : "none";
+    emptyState.style.display = list.length ? "none" : "";
+    filterRow.querySelectorAll("[data-cat]").forEach(b => {
+      b.classList.toggle("active", b.dataset.cat === category);
+    });
+  }
+
+  filterRow.innerHTML = categories.map(c =>
+    `<button class="btn btn-ghost" data-cat="${c}" style="cursor:pointer;">${c}</button>`
+  ).join("");
+
+  filterRow.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-cat]");
+    if (!btn) return;
+    draw(btn.dataset.cat);
+  });
+
+  sortSelect.addEventListener("change", () => draw(currentCategory));
+
+  const requestedCat = new URLSearchParams(window.location.search).get("cat");
+  draw(categories.includes(requestedCat) ? requestedCat : "All");
+</script>
+</body>
+</html>

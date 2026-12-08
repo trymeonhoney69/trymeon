@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%23111111%27/%3E%3Ctext x=%2750%27 y=%2768%27 font-family=%27Arial, sans-serif%27 font-weight=%27900%27 font-size=%2752%27 fill=%27%23ffffff%27 text-anchor=%27middle%27%3ET%3C/text%3E%3Ccircle cx=%2777%27 cy=%2725%27 r=%278%27 fill=%27%23d2231c%27/%3E%3C/svg%3E">
+<title>Contact — Try Me On</title>
+<meta name="description" content="Questions, custom sizing, or wholesale — reach Try Me On on WhatsApp or by email.">
+<meta property="og:title" content="Contact — Try Me On">
+<meta property="og:description" content="Questions, custom sizing, or wholesale — reach Try Me On on WhatsApp or by email.">
+<meta property="og:type" content="website">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=PT+Serif:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>New arrivals weekly</span><span>Designed, not templated</span><span>Cash on Delivery available</span><span>New arrivals weekly</span><span>Designed, not templated</span><span>Cash on Delivery available</span>
+  </div>
+</div>
+
+<nav class="site-nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">Try Me <span>On</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a href="about.html">About</a>
+      <a href="contact.html" aria-current="page">Contact</a>
+    </div>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="nav-mobile" id="nav-mobile">
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="about.html">About</a>
+    <a href="contact.html" aria-current="page">Contact</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="contact-grid reveal">
+    <div class="contact-info">
+      <div class="hero-eyebrow">Get in touch</div>
+      <h1>Questions, custom sizing, wholesale.</h1>
+      <p class="contact-lede">Fastest way to reach us is WhatsApp — we usually reply within a day. Email works too if you'd rather write it out.</p>
+
+      <a class="btn btn-primary" id="whatsapp-cta" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a>
+
+      <dl class="contact-details">
+        <dt>Email</dt>
+        <dd><a id="contact-email-link" href="mailto:hello@example.com">hello@example.com</a></dd>
+        <dt>Based in</dt>
+        <dd id="contact-location">Kathmandu, Nepal</dd>
+        <dt id="contact-instagram-row" style="display:none;">Follow</dt>
+        <dd id="contact-instagram" style="display:none;"></dd>
+      </dl>
+    </div>
+
+    <div>
+      <p class="contact-form-note">Fill this out and it's saved straight to our spreadsheet — no email needed on your end.</p>
+      <form id="contact-form">
+        <div class="form-row">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" required>
+        </div>
+        <div class="form-row">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required>
+        </div>
+        <div class="form-row">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" required></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit" id="contact-submit">Send message</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html">Try Me <span>On</span></a>
+        <p>Self-designed clothing, made to be worn every day.</p>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <ul><li><a href="shop.html">All pieces</a></li></ul>
+      </div>
+      <div>
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Try Me On — All pieces made to order</div>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById("whatsapp-cta").href = `https://wa.me/${STORE_CONFIG.whatsappNumber}`;
+  document.getElementById("contact-location").textContent = STORE_CONFIG.location;
+
+  const emailLink = document.getElementById("contact-email-link");
+  emailLink.href = buildGmailComposeUrl(STORE_CONFIG.orderEmail, "", "");
+  emailLink.target = "_blank";
+  emailLink.rel = "noopener";
+  emailLink.textContent = STORE_CONFIG.orderEmail;
+
+  if (STORE_CONFIG.instagramHandle) {
+    document.getElementById("contact-instagram-row").style.display = "";
+    const insta = document.getElementById("contact-instagram");
+    insta.style.display = "";
+    insta.innerHTML = `<a href="https://instagram.com/${STORE_CONFIG.instagramHandle}" target="_blank" rel="noopener">@${STORE_CONFIG.instagramHandle}</a>`;
+  }
+
+  document.getElementById("contact-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    if (!form.reportValidity()) return;
+
+    if (!STORE_CONFIG.contactSheetWebAppUrl) {
+      showToast("Form isn't connected to a spreadsheet yet — see js/config.js");
+      return;
+    }
+
+    const submitBtn = document.getElementById("contact-submit");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending…";
+
+    try {
+      await fetch(STORE_CONFIG.contactSheetWebAppUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          name: form.name.value,
+          email: form.email.value,
+          message: form.message.value,
+          submittedAt: new Date().toISOString(),
+        }),
+      });
+      showToast("Message sent — we'll get back to you soon.");
+      form.reset();
+    } catch (err) {
+      showToast("Something went wrong sending that — try WhatsApp instead?");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Send message";
+    }
+  });
+</script>
+</body>
+</html>
